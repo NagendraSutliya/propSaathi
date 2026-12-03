@@ -25,6 +25,14 @@ if (isPostgres) {
     changed = true;
     console.log("Switched Prisma datasource provider to postgresql for Vercel build.");
   }
+  if (!schema.includes("binaryTargets")) {
+    schema = schema.replace(
+      'provider = "prisma-client-js"',
+      'provider = "prisma-client-js"\n  binaryTargets = ["native", "rhel-openssl-3.0.x"]',
+    );
+    changed = true;
+    console.log("Added Vercel rhel-openssl-3.0.x Prisma binaryTarget.");
+  }
   if (process.env.DIRECT_URL && !schema.includes("directUrl")) {
     schema = schema.replace(
       'url      = env("DATABASE_URL")',

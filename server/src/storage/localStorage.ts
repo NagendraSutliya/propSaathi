@@ -1,8 +1,12 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const UPLOAD_ROOT = path.resolve(process.cwd(), process.env.UPLOAD_DIR || "./uploads");
+const DEFAULT_UPLOAD_ROOT =
+  process.env.VERCEL === "1"
+    ? path.join(os.tmpdir(), "propsaathi-uploads")
+    : path.resolve(process.cwd(), process.env.UPLOAD_DIR || "./uploads");
 
 export interface StoredFileResult {
   id: string;
@@ -13,9 +17,7 @@ export interface StoredFileResult {
 }
 
 export class LocalStorageProvider {
-  constructor(private readonly rootDir: string = UPLOAD_ROOT) {
-    fs.mkdirSync(this.rootDir, { recursive: true });
-  }
+  constructor(private readonly rootDir: string = DEFAULT_UPLOAD_ROOT) {}
 
   getPropertyDir(propertyId: string): string {
     const safePropId = propertyId.replace(/[^a-zA-Z0-9_-]/g, "");
