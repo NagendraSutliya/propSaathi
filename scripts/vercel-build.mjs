@@ -18,14 +18,23 @@ if (isPostgres) {
     process.exit(1);
   }
 
-  const schema = fs.readFileSync(schemaPath, "utf8");
+  let schema = fs.readFileSync(schemaPath, "utf8");
+  let changed = false;
   if (schema.includes('provider = "sqlite"')) {
-    fs.writeFileSync(
-      schemaPath,
-      schema.replace('provider = "sqlite"', 'provider = "postgresql"'),
-      "utf8",
-    );
+    schema = schema.replace('provider = "sqlite"', 'provider = "postgresql"');
+    changed = true;
     console.log("Switched Prisma datasource provider to postgresql for Vercel build.");
+  }
+  if (process.env.DIRECT_URL && !schema.includes("directUrl")) {
+    schema = schema.replace(
+      'url      = env("DATABASE_URL")',
+      'url      = env("DATABASE_URL")\n  directUrl = env("DIRECT_URL")',
+    );
+    changed = true;
+    console.log("Enabled DIRECT_URL in Prisma datasource for Supabase pooling.");
+  }
+  if (changed) {
+    fs.writeFileSync(schemaPath, schema, "utf8");
   }
 
   execSync("npx prisma generate", { cwd: serverDir, stdio: "inherit" });
