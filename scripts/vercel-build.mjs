@@ -1,0 +1,39 @@
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const rootDir = process.cwd();
+const serverDir = path.join(rootDir, "server");
+const schemaPath = path.join(serverDir, "prisma", "schema.prisma");
+
+const isPostgres =
+  process.env.DATABASE_URL?.startsWith("postgres") ||
+  Boolean(process.env.VERCEL);
+
+if (isPostgres) {
+  if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.startsWith("postgres")) {
+    console.error(
+      "ERROR: Deploying on Vercel requires a PostgreSQL DATABASE_URL (e.g. Neon, Supabase, or Vercel Postgres).",
+    );
+    process.exit(1);
+  }
+
+  const schema = fs.readFileSync(schemaPath, "utf8");
+  if (schema.includes('provider = "sqlite"')) {
+    fs.writeFileSync(
+      schemaPath,
+      schema.replace('provider = "sqlite"', 'provider = "postgresql"'),
+      "utf8",
+    );
+    console.log("Switched Prisma datasource provider to postgresql for Vercel build.");
+  }
+
+  execSync("npx prisma generate", { cwd: serverDir, stdio: "inherit" });
+  execSync("npx prisma db push", { cwd: serverDir, stdio: "inherit" });
+  execSync("npx tsx prisma/seedIfEmpty.ts", { cwd: serverDir, stdio: "inherit" });
+} else {
+  execSync("npx prisma generate", { cwd: serverDir, stdio: "inherit" });
+}
+
+execSync("npm --prefix server run build", { cwd: rootDir, stdio: "inherit" });
+execSync("npm --prefix client run build", { cwd: rootDir, stdio: "inherit" });

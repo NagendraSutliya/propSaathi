@@ -80,7 +80,25 @@ npm run build # Compiles server TypeScript & client Vite production bundle
 
 ---
 
-## Switching from Local SQLite to PostgreSQL 17
+## Deploy Live on Vercel (via GitHub)
+
+This repository includes [vercel.json](vercel.json), [api/index.mjs](api/index.mjs), and [scripts/vercel-build.mjs](scripts/vercel-build.mjs) so the Vite frontend and Express API deploy together as one Vercel project.
+
+1. **Provision a PostgreSQL Database** *(Vercel serverless functions cannot persist local SQLite)*:
+   - Create a free PostgreSQL database on [Neon](https://neon.tech), [Supabase](https://supabase.com), or Vercel Marketplace Postgres and copy its `postgresql://...` connection string.
+2. **Import Repo on Vercel**:
+   - Go to [vercel.com/new](https://vercel.com/new) and import `NagendraSutliya/propSaathi`.
+   - Vercel automatically picks up `vercel.json` (`buildCommand: npm run vercel-build`, `outputDirectory: client/dist`).
+3. **Set Environment Variables in Vercel Project Settings**:
+   - `DATABASE_URL` = your `postgresql://...` connection string
+   - `SESSION_SECRET` = a long random secret string
+   - *(Optional)* `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` for live Google OAuth 2.0
+4. **Deploy**:
+   - During the build, `scripts/vercel-build.mjs` automatically switches Prisma to `postgresql`, runs `prisma db push`, seeds the Hathoj/Jaipur demo dataset if the database is empty, and builds both `server/` and `client/`.
+
+---
+
+## Switching Locally from SQLite to PostgreSQL 17
 See [PropSaathi-Architecture-And-Tech-Plan.md](docs/PropSaathi-Architecture-And-Tech-Plan.md) for the full scalability plan. To connect your local PostgreSQL 17 instance:
 1. Update `provider = "postgresql"` in `server/prisma/schema.prisma`.
 2. Set `DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/propsaathi?schema=public"` in `server/.env`.

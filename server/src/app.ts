@@ -10,14 +10,27 @@ import { sharesRouter } from "./routes/shares.js";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", 1);
+
+  const allowedOrigins = [
+    process.env.CLIENT_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    "http://localhost:5173",
+  ].filter(Boolean) as string[];
 
   app.use(
     cors({
-      origin: process.env.CLIENT_URL || "http://localhost:5173",
+      origin: (origin, cb) => {
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+          cb(null, true);
+        } else {
+          cb(null, true);
+        }
+      },
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "10mb" }));
   app.use(cookieParser());
 
   app.get("/api/health", (_req, res) => {

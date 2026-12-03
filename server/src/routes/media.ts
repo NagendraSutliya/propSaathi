@@ -1,6 +1,8 @@
+import crypto from "node:crypto";
 import path from "node:path";
 import { Router } from "express";
 import multer from "multer";
+import { createArchitecturalSvg } from "../lib/fallbackSvg.js";
 import { prisma } from "../lib/prisma.js";
 import {
   type AuthedRequest,
@@ -54,14 +56,24 @@ mediaRouter.post(
       return res.status(400).json({ error: "No photos provided" });
     }
 
-    const saved = files.map((file) =>
-      storageProvider.saveBuffer(
+    const isServerless = process.env.VERCEL === "1";
+    const saved = files.map((file) => {
+      if (isServerless) {
+        return {
+          id: crypto.randomUUID(),
+          filename: file.originalname,
+          url: `data:${file.mimetype};base64,${file.buffer.toString("base64")}`,
+          mimeType: file.mimetype,
+          size: file.buffer.length,
+        };
+      }
+      return storageProvider.saveBuffer(
         propertyId,
         file.originalname,
         file.mimetype,
         file.buffer,
-      ),
-    );
+      );
+    });
 
     return res.status(201).json({ photos: saved });
   },
@@ -135,6 +147,23 @@ mediaRouter.get("/:propertyId/:filename", async (req, res) => {
 
   const filePath = storageProvider.resolveFilePath(propertyId, filename);
   if (!filePath) {
+    if (filename === "cover.svg") {
+      const prop = await prisma.property.findUnique({
+        where: { id: propertyId },
+        select: { title: true, locality: true, city: true, areaSqFt: true, areaUnit: true },
+      });
+      if (prop) {
+        const svg = createArchitecturalSvg({
+          title: prop.title,
+          subtitle: `${prop.locality}, ${prop.city} • ${prop.areaSqFt} ${prop.areaUnit}`,
+          badge: `${prop.locality} • Listing`,
+        });
+        res.setHeader("Content-Type", "image/svg+xml");
+        res.setHeader("Content-Security-Policy", "sandbox");
+        res.setHeader("Cache-Control", "private, max-age=300");
+        return res.send(svg);
+      }
+    }
     return res.status(404).json({ error: "Media file not found" });
   }
 
