@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { prisma } from "../src/lib/prisma.js";
 import { hashPassword } from "../src/services/auth.js";
 
@@ -66,7 +67,7 @@ function saveSeedPhoto(
   };
 }
 
-async function seed() {
+export async function seed() {
   console.log("Seeding PropSaathi database with Hathoj & Jaipur inventory...");
 
   await prisma.customerInquiry.deleteMany();
@@ -574,11 +575,17 @@ async function seed() {
   console.log("  vikram@propsaathi.in / propsaathi123");
 }
 
-seed()
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  seed()
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

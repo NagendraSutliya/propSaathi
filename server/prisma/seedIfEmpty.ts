@@ -1,7 +1,6 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/prisma.js";
+import { seed } from "./seed.js";
 
 async function main() {
   const count = await prisma.agent.count();
@@ -10,7 +9,7 @@ async function main() {
     return;
   }
   console.log("Empty database detected; running initial Hathoj & Jaipur seed...");
-  await import("./seed.js");
+  await seed();
 }
 
 main()
