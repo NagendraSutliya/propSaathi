@@ -58,22 +58,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAuth = useCallback(async () => {
     try {
-      const { agent: me } = await api.me();
-      setAgent(me);
-      const [{ agents }, { localities: locs }] = await Promise.all([
-        api.listAgents(),
+      const [{ agent: me }, { localities: locs }] = await Promise.all([
+        api.session(),
         api.getLocalities(),
       ]);
-      setAllAgents(agents);
       setLocalities(locs);
+      if (me) {
+        setAgent(me);
+        const { agents } = await api.listAgents();
+        setAllAgents(agents);
+      } else {
+        setAgent(null);
+        setAllAgents([]);
+      }
     } catch {
       setAgent(null);
-      try {
-        const { localities: locs } = await api.getLocalities();
-        setLocalities(locs);
-      } catch {
-        // ignore
-      }
+      setAllAgents([]);
     } finally {
       setLoadingAuth(false);
     }

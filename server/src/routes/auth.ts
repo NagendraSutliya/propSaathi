@@ -4,10 +4,12 @@ import { prisma } from "../lib/prisma.js";
 import {
   type AuthedRequest,
   clearSessionCookie,
+  extractTokenFromRequest,
   hashPassword,
   requireAuth,
   setSessionCookie,
   verifyPassword,
+  verifySessionToken,
 } from "../services/auth.js";
 
 export const authRouter = Router();
@@ -107,6 +109,28 @@ authRouter.post("/login", async (req, res) => {
 authRouter.post("/logout", (_req, res) => {
   clearSessionCookie(res);
   return res.json({ ok: true });
+});
+
+authRouter.get("/session", async (req, res) => {
+  const token = extractTokenFromRequest(req);
+  const verified = token ? verifySessionToken(token) : null;
+  if (!verified) {
+    return res.json({ agent: null });
+  }
+  const agent = await prisma.agent.findUnique({
+    where: { id: verified.agentId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      whatsapp: true,
+      agencyName: true,
+      city: true,
+      avatarInitials: true,
+    },
+  });
+  return res.json({ agent: agent ?? null });
 });
 
 authRouter.get("/me", requireAuth, async (req: AuthedRequest, res) => {

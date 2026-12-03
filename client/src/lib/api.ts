@@ -32,6 +32,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   // Auth
+  session: () => request<{ agent: Agent | null }>("/api/auth/session"),
   me: () => request<{ agent: Agent }>("/api/auth/me"),
   login: (email: string, password: string) =>
     request<{ agent: Agent; token: string }>("/api/auth/login", {
