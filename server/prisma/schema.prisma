@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  phone          String
+  whatsapp       String
+  agencyName     String
+  city           String   @default("Jaipur")
+  avatarInitials String
+  passwordHash   String
+  createdAt      DateTime @default(now())
+
+  ownedProperties   Property[]          @relation("OriginalAgent")
+  sentShares        AgentShare[]        @relation("SharingAgent")
+  receivedShares    AgentShare[]        @relation("ReceivingAgent")
+  savedInventory    SavedInventory[]
+  customerLinks     CustomerShareLink[] @relation("CustomerLinkAgent")
+  receivedInquiries CustomerInquiry[]   @relation("InquiryTargetAgent")
+}
+
+model Property {
+  id               String   @id @default(cuid())
+  originalAgentId  String
+  originalAgent    Agent    @relation("OriginalAgent", fields: [originalAgentId], references: [id], onDelete: Cascade)
+
+  title            String
+  description      String
+  listingType      String   @default("SALE") // SALE | RENT
+  propertyType     String   @default("APARTMENT") // APARTMENT | VILLA | PLOT | COMMERCIAL | INDEPENDENT_HOUSE | STUDIO
+  priceInr         Float
+  areaSqFt         Int
+  areaUnit         String   @default("sq ft")
+  bedrooms         Int?
+  bathrooms        Int?
+  furnishing       String?  // UNFURNISHED | SEMI_FURNISHED | FURNISHED
+  amenities        String   @default("[]") // JSON array
+  locality         String
+  city             String   @default("Jaipur")
+  addressLine      String?
+  latitude         Float
+  longitude        Float
+  locationPrivacy  String   @default("EXACT") // EXACT | APPROXIMATE
+  availability     String   @default("AVAILABLE") // AVAILABLE | UNDER_OFFER | SOLD | RENTED | WITHDRAWN
+  allowOnwardShare Boolean  @default(true)
+  photos           String   @default("[]") // JSON array of { id, url, caption }
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  privateDetails   PropertyPrivateDetails?
+  agentShares      AgentShare[]
+  savedByAgents    SavedInventory[]
+  customerLinks    CustomerShareLink[]
+  inquiries        CustomerInquiry[]
+
+  @@index([latitude, longitude])
+  @@index([locality])
+  @@index([availability, listingType, propertyType])
+}
+
+model PropertyPrivateDetails {
+  id                 String   @id @default(cuid())
+  propertyId         String   @unique
+  property           Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  ownerName          String?
+  ownerPhone         String?
+  acquisitionSource  String?
+  negotiationNotes   String?
+  internalNotes      String?
+  minAcceptableInr   Float?
+  updatedAt          DateTime @updatedAt
+}
+
+model AgentShare {
+  id            String       @id @default(cuid())
+  propertyId    String
+  property      Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  fromAgentId   String
+  fromAgent     Agent        @relation("SharingAgent", fields: [fromAgentId], references: [id], onDelete: Cascade)
+  toAgentId     String?
+  toAgent       Agent?       @relation("ReceivingAgent", fields: [toAgentId], references: [id], onDelete: Cascade)
+  parentShareId String?
+  parentShare   AgentShare?  @relation("ShareChain", fields: [parentShareId], references: [id])
+  childShares   AgentShare[] @relation("ShareChain")
+  inviteToken   String       @unique
+  note          String?
+  status        String       @default("ACTIVE") // ACTIVE | REVOKED
+  createdAt     DateTime     @default(now())
+  revokedAt     DateTime?
+
+  savedEntries  SavedInventory[]
+  customerLinks CustomerShareLink[]
+
+  @@index([propertyId, status])
+  @@index([toAgentId, status])
+}
+
+model SavedInventory {
+  id            String     @id @default(cuid())
+  agentId       String
+  agent         Agent      @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  propertyId    String
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  viaShareId    String
+  viaShare      AgentShare @relation(fields: [viaShareId], references: [id], onDelete: Cascade)
+  personalNotes String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([agentId, propertyId])
+}
+
+model CustomerShareLink {
+  id              String      @id @default(cuid())
+  token           String      @unique
+  propertyId      String
+  property        Property    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  sharingAgentId  String
+  sharingAgent    Agent       @relation("CustomerLinkAgent", fields: [sharingAgentId], references: [id], onDelete: Cascade)
+  viaAgentShareId String?
+  viaAgentShare   AgentShare? @relation(fields: [viaAgentShareId], references: [id], onDelete: SetNull)
+  customerName    String?
+  customNote      String?
+  status          String      @default("ACTIVE") // ACTIVE | REVOKED
+  viewCount       Int         @default(0)
+  lastViewedAt    DateTime?
+  createdAt       DateTime    @default(now())
+  revokedAt       DateTime?
+
+  inquiries       CustomerInquiry[]
+
+  @@index([propertyId, status])
+}
+
+model CustomerInquiry {
+  id            String            @id @default(cuid())
+  shareLinkId   String
+  shareLink     CustomerShareLink @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+  propertyId    String
+  property      Property          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  targetAgentId String
+  targetAgent   Agent             @relation("InquiryTargetAgent", fields: [targetAgentId], references: [id], onDelete: Cascade)
+  customerName  String
+  customerPhone String
+  message       String?
+  createdAt     DateTime          @default(now())
+}

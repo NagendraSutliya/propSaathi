@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="twilight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05161a"/>
+      <stop offset="50%" stop-color="#0a2e2c"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="sunsetGlow" cx="72%" cy="58%" r="48%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#14b8a6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#040d12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="warmWindow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="tealGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="buildingBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#132a33"/>
+      <stop offset="100%" stop-color="#071318"/>
+    </linearGradient>
+    <linearGradient id="villaWall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Twilight Sky & Atmospheric Horizon Glow -->
+  <rect width="1600" height="1000" fill="url(#twilight)"/>
+  <rect width="1600" height="1000" fill="url(#sunsetGlow)"/>
+
+  <!-- Subtle Aerial Neighborhood Street Map Contours in Sky/Backdrop -->
+  <g stroke="#2dd4bf" stroke-opacity="0.08" stroke-width="1.5" fill="none">
+    <path d="M0 160 Q400 120 820 210 T1600 140"/>
+    <path d="M0 240 Q480 280 960 190 T1600 250"/>
+    <path d="M220 0 L310 600 M580 0 L510 620 M1020 0 L1140 600 M1360 0 L1290 600"/>
+  </g>
+
+  <!-- Distant Modern Residential Skyline -->
+  <g opacity="0.72">
+    <rect x="40" y="340" width="120" height="520" rx="4" fill="#0b1f26"/>
+    <rect x="180" y="260" width="145" height="600" rx="6" fill="url(#buildingBody)"/>
+    <rect x="350" y="310" width="110" height="550" rx="4" fill="#091a20"/>
+    <rect x="920" y="210" width="170" height="650" rx="8" fill="url(#buildingBody)"/>
+    <rect x="1110" y="280" width="150" height="580" rx="6" fill="#0c242c"/>
+    <rect x="1285" y="185" width="190" height="675" rx="8" fill="url(#buildingBody)"/>
+    <rect x="1490" y="300" width="120" height="560" rx="6" fill="#091920"/>
+  </g>
+
+  <!-- Lit Apartment Balconies & Windows on High-Rises -->
+  <g>
+    <!-- Tower 1 (x=180) -->
+    <rect x="202" y="295" width="42" height="22" rx="3" fill="url(#warmWindow)"/>
+    <rect x="258" y="295" width="42" height="22" rx="3" fill="url(#tealGlass)"/>
+    <rect x="202" y="340" width="98" height="22" rx="3" fill="url(#tealGlass)"/>
+    <rect x="202" y="385" width="42" height="22" rx="3" fill="url(#warmWindow)"/>
+    <rect x="258" y="385" width="42" height="22" rx="3" fill="url(#warmWindow)"/>
+    <rect x="202" y="430" width="98" height="22" rx="3" fill="url(#tealGlass)"/>
+    <rect x="202" y="475" width="42" height="22" rx="3" fill="url(#warmWindow)"/>
+
+    <!-- Tower 2 (x=920) -->
+    <rect x="945" y="245" width="52" height="26" rx="3" fill="url(#warmWindow)"/>
+    <rect x="1012" y="245" width="52" height="26" rx="3" fill="url(#tealGlass)"/>
+    <rect x="945" y="295" width="119" height="26" rx="3" fill="url(#warmWindow)"/>
+    <rect x="945" y="345" width="52" height="26" rx="3" fill="url(#tealGlass)"/>
+    <rect x="1012" y="345" width="52" height="26" rx="3" fill="url(#warmWindow)"/>
+    <rect x="945" y="395" width="119" height="26" rx="3" fill="url(#tealGlass)"/>
+    <rect x="945" y="445" width="52" height="26" rx="3" fill="url(#warmWindow)"/>
+
+    <!-- Tower 3 (x=1285) -->
+    <rect x="1312" y="220" width="60" height="28" rx="3" fill="url(#tealGlass)"/>
+    <rect x="1388" y="220" width="60" height="28" rx="3" fill="url(#warmWindow)"/>
+    <rect x="1312" y="275" width="136" height="28" rx="3" fill="url(#warmWindow)"/>
+    <rect x="1312" y="330" width="60" height="28" rx="3" fill="url(#warmWindow)"/>
+    <rect x="1388" y="330" width="60" height="28" rx="3" fill="url(#tealGlass)"/>
+    <rect x="1312" y="385" width="136" height="28" rx="3" fill="url(#tealGlass)"/>
+    <rect x="1312" y="440" width="60" height="28" rx="3" fill="url(#warmWindow)"/>
+  </g>
+
+  <!-- Mid-ground Architectural Contemporary Villa Complex -->
+  <g transform="translate(80, 560)">
+    <!-- Ground / Terrace Base -->
+    <rect x="-80" y="270" width="1600" height="200" fill="#061217"/>
+    <rect x="40" y="262" width="1360" height="10" rx="5" fill="#14b8a6" fill-opacity="0.35"/>
+
+    <!-- Left Villa Wing -->
+    <rect x="30" y="110" width="380" height="155" rx="8" fill="url(#villaWall)" stroke="#334155" stroke-width="2"/>
+    <rect x="10" y="96" width="420" height="16" rx="4" fill="#0f766e" fill-opacity="0.85"/>
+    <rect x="65" y="138" width="145" height="98" rx="6" fill="url(#warmWindow)"/>
+    <rect x="235" y="138" width="140" height="127" rx="6" fill="url(#tealGlass)" stroke="#5eead4" stroke-opacity="0.4" stroke-width="2"/>
+
+    <!-- Center Double-Height Luxury Villa -->
+    <rect x="450" y="20" width="520" height="245" rx="10" fill="#0d1e26" stroke="#1e3a44" stroke-width="2.5"/>
+    <rect x="425" y="6" width="570" height="18" rx="5" fill="#14b8a6" fill-opacity="0.9"/>
+    <!-- Upper Glass Terrace -->
+    <rect x="485" y="48" width="210" height="82" rx="6" fill="url(#warmWindow)"/>
+    <rect x="720" y="48" width="210" height="82" rx="6" fill="url(#tealGlass)" stroke="#5eead4" stroke-opacity="0.45" stroke-width="2"/>
+    <!-- Cantilever Slab -->
+    <rect x="465" y="136" width="490" height="10" rx="4" fill="#334155"/>
+    <!-- Lower Living Atrium -->
+    <rect x="485" y="160" width="280" height="105" rx="6" fill="url(#warmWindow)"/>
+    <rect x="790" y="160" width="140" height="105" rx="6" fill="url(#tealGlass)"/>
+
+    <!-- Right Courtyard Wing -->
+    <rect x="1005" y="95" width="420" height="170" rx="8" fill="url(#villaWall)" stroke="#334155" stroke-width="2"/>
+    <rect x="985" y="80" width="460" height="16" rx="4" fill="#0d9488" fill-opacity="0.85"/>
+    <rect x="1040" y="125" width="170" height="105" rx="6" fill="url(#tealGlass)" stroke="#5eead4" stroke-opacity="0.35" stroke-width="2"/>
+    <rect x="1235" y="125" width="155" height="105" rx="6" fill="url(#warmWindow)"/>
+
+    <!-- Foreground Reflective Pool Glow -->
+    <rect x="430" y="288" width="600" height="44" rx="22" fill="#0d9488" fill-opacity="0.22"/>
+    <ellipse cx="620" cy="310" rx="160" ry="8" fill="#fbbf24" fill-opacity="0.18"/>
+  </g>
+
+  <!-- Stylized Landscaping Trees -->
+  <g fill="#082421" opacity="0.92">
+    <circle cx="95" cy="790" r="46"/>
+    <circle cx="145" cy="805" r="36"/>
+    <circle cx="515" cy="805" r="38"/>
+    <circle cx="1050" cy="795" r="44"/>
+    <circle cx="1490" cy="785" r="54"/>
+  </g>
+</svg>

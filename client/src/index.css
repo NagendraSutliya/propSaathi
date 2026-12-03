@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Custom Leaflet futuristic pinpoint + price tag markers */
+.ps-price-marker {
+  background: transparent;
+  border: none;
+  overflow: visible !important;
+}
+
+.ps-pin-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, calc(-100% + 2px));
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-pin-wrap:hover,
+.ps-pin-wrap.ps-pin-active {
+  transform: translate(-50%, calc(-100% + 2px)) scale(1.12);
+  z-index: 999 !important;
+}
+
+.ps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.4);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+}
+
+.ps-pin-svg {
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.3));
+}
+
+.ps-pin-own .ps-pill {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  color: #ffffff;
+}
+
+.ps-pin-network .ps-pill {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #ffffff;
+}
+
+.ps-pin-sold .ps-pill {
+  background: #475569;
+  color: #f8fafc;
+}
+
+.ps-pin-active .ps-pill {
+  box-shadow: 0 12px 28px -4px rgba(13, 148, 136, 0.65);
+  border-color: #ffffff;
+}
+
+.ps-pin-active .ps-pin-svg {
+  filter: drop-shadow(0 6px 14px rgba(13, 148, 136, 0.55));
+}
+
+.ps-center-marker {
+  background: transparent;
+  border: none;
+  pointer-events: none;
+}
+
+.ps-center-pulse {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0d9488;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.22), 0 4px 10px rgba(15, 23, 42, 0.28);
+}
+
+.leaflet-container {
+  font-family: "Inter", system-ui, sans-serif;
+  z-index: 1;
+}
+
+.ps-map-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+@keyframes psRadarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes psFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes psFloatAlt {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes psRadarPulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.ps-animate-radar {
+  animation: psRadarSpin 9s linear infinite;
+}
+
+.ps-animate-float {
+  animation: psFloat 4.8s ease-in-out infinite;
+}
+
+.ps-animate-float-alt {
+  animation: psFloatAlt 5.6s ease-in-out infinite;
+}
+
+.ps-animate-pulse-ring {
+  animation: psRadarPulse 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}

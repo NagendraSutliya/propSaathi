@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+.env
+.env.local
+server/.env
+server/prisma/dev.db*
+server/uploads/*
+!server/uploads/.gitkeep
+*.log
+*.tsbuildinfo
