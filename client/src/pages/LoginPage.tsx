@@ -56,7 +56,7 @@ const AI_TICKER_QUERIES = [
 ];
 
 export function LoginPage() {
-  const { refreshAuth, notify } = useApp();
+  const { refreshAuth, notify, lang, toggleLang, darkMode, toggleDarkMode, t } = useApp();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("raj@propsaathi.in");
   const [password, setPassword] = useState("propsaathi123");
@@ -171,13 +171,13 @@ export function LoginPage() {
         <div className="relative z-10 my-3 flex flex-col items-center justify-center gap-4">
           <div className="text-center">
             <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl xl:text-[38px]">
-              Pinpoint every deal inside{" "}
+              {t.heroHeadline1}{" "}
               <span className="bg-gradient-to-r from-teal-300 via-emerald-300 to-sky-300 bg-clip-text text-transparent">
-                your live radius.
+                {t.heroHeadline2}
               </span>
             </h1>
             <p className="mx-auto mt-1 max-w-lg text-xs text-slate-400">
-              AI requirement matching, server-locked owner vaults, and B-as-contact client links.
+              {t.heroDesc}
             </p>
           </div>
 
@@ -288,15 +288,31 @@ export function LoginPage() {
       >
         <div className="w-full max-w-md space-y-3.5">
           <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6">
-            <div className="mb-3.5">
-              <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                {mode === "login" ? "Welcome back, Broker" : "Join PropSaathi"}
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {mode === "login"
-                  ? "Sign in to access your inventory, map pins, and shared deals."
-                  : "Create your agency workspace in seconds."}
-              </p>
+            <div className="mb-3.5 flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  {mode === "login" ? t.welcomeBroker : t.joinPropSaathi}
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  {mode === "login" ? t.loginSub : t.registerSub}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {lang === "en" ? "EN / हिं" : "हिं / EN"}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleDarkMode}
+                  className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-amber-300 dark:hover:bg-slate-800"
+                >
+                  {darkMode ? "☀" : "🌙"}
+                </button>
+              </div>
             </div>
 
             <div className="mb-3.5 flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
@@ -309,7 +325,7 @@ export function LoginPage() {
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Agent Sign In
+                {t.agentSignInTab}
               </button>
               <button
                 type="button"
@@ -320,7 +336,7 @@ export function LoginPage() {
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Create Account
+                {t.createAccountTab}
               </button>
             </div>
 
@@ -406,10 +422,10 @@ export function LoginPage() {
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 py-2.5 text-sm font-bold text-white shadow-md shadow-teal-600/20 transition hover:from-teal-700 hover:to-emerald-700 disabled:opacity-60"
               >
                 {submitting
-                  ? "Signing in..."
+                  ? "..."
                   : mode === "login"
-                    ? "Open Broker Workspace"
-                    : "Create Workspace"}
+                    ? t.signInBtn
+                    : t.createWorkspaceBtn}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
@@ -419,9 +435,9 @@ export function LoginPage() {
           <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                1-Click Demo Brokers
+                {t.demoBrokersTitle}
               </span>
-              <span className="text-[10px] text-slate-400">Instant Switch</span>
+              <span className="text-[10px] text-slate-400">{t.instantSwitch}</span>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {DEMO_AGENTS.map((d) => (

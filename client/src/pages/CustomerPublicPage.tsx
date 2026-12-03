@@ -10,12 +10,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { LeafletMap } from "../components/LeafletMap";
+import { useApp } from "../context/AppContext";
 import { api } from "../lib/api";
 import { formatInr, formatPropertyType } from "../lib/formatters";
 import type { AgentPropertyDTO, CustomerPropertyDTO } from "../types/propsaathi";
 
 export function CustomerPublicPage() {
   const { token } = useParams<{ token: string }>();
+  const { lang, toggleLang, t } = useApp();
   const [data, setData] = useState<CustomerPropertyDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [customerName, setCustomerName] = useState("");
@@ -130,11 +132,20 @@ export function CustomerPublicPage() {
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-600 text-white">
               <Building2 className="h-4 w-4" />
             </div>
-            <span className="text-base font-extrabold tracking-tight">PropSaathi</span>
+            <span className="text-base font-extrabold tracking-tight">{t.brand}</span>
           </div>
-          <span className="rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-            Selected For You
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200"
+            >
+              {lang === "en" ? "EN / हिं" : "हिं / EN"}
+            </button>
+            <span className="rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+              {t.selectedForYou}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -238,7 +249,7 @@ export function CustomerPublicPage() {
               </div>
               <div>
                 <div className="text-xs font-medium text-slate-500">
-                  Your property advisor
+                  {t.advisorLabel}
                 </div>
                 <div className="text-lg font-extrabold text-slate-900 dark:text-white">
                   {contact.name}
@@ -280,7 +291,7 @@ export function CustomerPublicPage() {
             ) : (
               <form onSubmit={handleInquiry} className="space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Schedule a visit / Request callback
+                  {t.scheduleVisit}
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <input
@@ -321,7 +332,7 @@ export function CustomerPublicPage() {
 
         <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Shared with you through PropSaathi • Verified single-profile link
+          {t.sharedThrough}
         </div>
       </main>
     </div>

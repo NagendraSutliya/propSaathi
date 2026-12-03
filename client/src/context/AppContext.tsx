@@ -6,6 +6,11 @@ import React, {
   useState,
 } from "react";
 import { api } from "../lib/api";
+import {
+  getTranslations,
+  type Language,
+  type TranslationStrings,
+} from "../lib/i18n";
 import type { Agent, AgentSummary, LocalityPreset } from "../types/propsaathi";
 
 interface ToastItem {
@@ -23,6 +28,9 @@ interface AppContextValue {
   setPresentationMode: (v: boolean) => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
+  lang: Language;
+  toggleLang: () => void;
+  t: TranslationStrings;
   compareIds: string[];
   toggleCompare: (id: string) => void;
   clearCompare: () => void;
@@ -41,7 +49,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [allAgents, setAllAgents] = useState<AgentSummary[]>([]);
   const [localities, setLocalities] = useState<LocalityPreset[]>([]);
   const [presentationMode, setPresentationMode] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("propsaathi_theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      return localStorage.getItem("propsaathi_lang") === "hi" ? "hi" : "en";
+    } catch {
+      return "en";
+    }
+  });
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -83,12 +104,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshAuth();
   }, [refreshAuth]);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    document.documentElement.style.colorScheme = darkMode ? "dark" : "light";
+    try {
+      localStorage.setItem("propsaathi_theme", darkMode ? "dark" : "light");
+    } catch {
+      // ignore
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem("propsaathi_lang", lang);
+    } catch {
+      // ignore
+    }
+  }, [lang]);
+
   const toggleDarkMode = useCallback(() => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle("dark", next);
-      return next;
-    });
+    setDarkMode((prev) => !prev);
+  }, []);
+
+  const toggleLang = useCallback(() => {
+    setLang((prev) => (prev === "en" ? "hi" : "en"));
   }, []);
 
   const switchDemoAgent = useCallback(
@@ -123,6 +163,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const clearCompare = useCallback(() => setCompareIds([]), []);
+  const t = getTranslations(lang);
 
   return (
     <AppContext.Provider
@@ -135,6 +176,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setPresentationMode,
         darkMode,
         toggleDarkMode,
+        lang,
+        toggleLang,
+        t,
         compareIds,
         toggleCompare,
         clearCompare,
@@ -148,18 +192,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       {children}
       {/* Floating Toast Stack */}
       <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2">
-        {toasts.map((t) => (
+        {toasts.map((toast) => (
           <div
-            key={t.id}
+            key={toast.id}
             className={`rounded-xl px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all ${
-              t.tone === "success"
+              toast.tone === "success"
                 ? "bg-emerald-600/95 text-white"
-                : t.tone === "error"
+                : toast.tone === "error"
                   ? "bg-rose-600/95 text-white"
                   : "bg-slate-900/95 text-white dark:bg-slate-100/95 dark:text-slate-900"
             }`}
           >
-            {t.message}
+            {toast.message}
           </div>
         ))}
       </div>

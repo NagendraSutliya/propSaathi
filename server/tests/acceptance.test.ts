@@ -46,7 +46,20 @@ describe("PropSaathi Core Acceptance & Geo-Radius Suite", () => {
     expect(mediaAttempt.status).toBe(403);
   });
 
-  it("Flagship Geo-Radius: Hathoj + 2km filters strictly inside 2km ring and expands cleanly at 5km", async () => {
+  it("Flagship Geo-Radius: Locality-only filters exact locality first, then radius expands around center", async () => {
+    // Step 1: Locality selected without radius -> only Hathoj properties
+    const resLocalityOnly = await request(app)
+      .get("/api/properties?locality=Hathoj")
+      .set("Authorization", `Bearer ${rajToken}`);
+    expect(resLocalityOnly.status).toBe(200);
+    expect(resLocalityOnly.body.geo.active).toBe(false);
+    const propsLocalityOnly = resLocalityOnly.body.properties as any[];
+    expect(propsLocalityOnly.length).toBe(3);
+    for (const p of propsLocalityOnly) {
+      expect(p.locality).toBe("Hathoj");
+    }
+
+    // Step 2: Locality + 2km radius -> all properties within 2km of Hathoj (including Gokulpura at 1.7km)
     const res2km = await request(app)
       .get("/api/properties?locality=Hathoj&radiusKm=2")
       .set("Authorization", `Bearer ${rajToken}`);

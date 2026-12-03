@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import {
-  Compass,
-  List,
-  MapPin,
-  Share2,
-  TrendingUp,
-  X,
-} from "lucide-react";
-import { CompareDrawer } from "../components/CompareDrawer";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Compass, LayoutGrid, Map, MapPin, Share2, X } from "lucide-react";
 import { GeoFilterBar } from "../components/GeoFilterBar";
 import { LeafletMap } from "../components/LeafletMap";
 import { PropertyCard } from "../components/PropertyCard";
@@ -16,36 +8,38 @@ import { ShareModal } from "../components/ShareModal";
 import { useApp } from "../context/AppContext";
 import { api } from "../lib/api";
 import { formatInr, formatPropertyType } from "../lib/formatters";
-import type {
-  AgentPropertyDTO,
-  GeoFilterState,
-  GeoSummary,
-} from "../types/propsaathi";
+import type { AgentPropertyDTO, GeoFilterState } from "../types/propsaathi";
 
 export function MapExplorerPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { agent, localities, darkMode, presentationMode, notify } = useApp();
+  const { agent, localities, darkMode, presentationMode, notify, t } = useApp();
 
-  // Default to Hathoj + 2 km radius!
-  const [filters, setFilters] = useState<GeoFilterState>(() => ({
-    q: "",
-    locality: searchParams.get("locality") || "Hathoj",
-    centerLat: 26.9536,
-    centerLng: 75.7024,
-    centerLabel: searchParams.get("locality") || "Hathoj",
-    radiusKm: Number(searchParams.get("radiusKm")) || 2,
-    listingType:
-      (searchParams.get("listingType") as GeoFilterState["listingType"]) ||
-      "ALL",
-    propertyType: searchParams.get("propertyType") || "ALL",
-    bedrooms: searchParams.get("bedrooms") || "",
-    maxPriceInr: searchParams.get("maxPriceInr") || "",
-    source: "all",
-    includeUnavailable: false,
-  }));
+  const [filters, setFilters] = useState<GeoFilterState>(() => {
+    const loc = searchParams.get("locality") || "";
+    const rad = searchParams.has("radiusKm")
+      ? Number(searchParams.get("radiusKm")) || null
+      : null;
+    return {
+      q: "",
+      locality: loc,
+      centerLat: null,
+      centerLng: null,
+      centerLabel: loc,
+      radiusKm: rad,
+      listingType:
+        (searchParams.get("listingType") as GeoFilterState["listingType"]) ||
+        "ALL",
+      propertyType: searchParams.get("propertyType") || "ALL",
+      bedrooms: searchParams.get("bedrooms") || "",
+      maxPriceInr: searchParams.get("maxPriceInr") || "",
+      source:
+        (searchParams.get("source") as GeoFilterState["source"]) || "all",
+      includeUnavailable: false,
+    };
+  });
 
   const [properties, setProperties] = useState<AgentPropertyDTO[]>([]);
-  const [summary, setSummary] = useState<GeoSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [pickPinMode, setPickPinMode] = useState(false);
   const [selectedProperty, setSelectedProperty] =
@@ -94,7 +88,6 @@ export function MapExplorerPage() {
         presentationMode,
       });
       setProperties(res.properties);
-      setSummary(res.summary);
       if (
         selectedProperty &&
         !res.properties.some((p) => p.id === selectedProperty.id)
@@ -129,30 +122,54 @@ export function MapExplorerPage() {
     notify("Search center moved to clicked map pin", "info");
   };
 
+  const handleSwitchView = (view: "grid" | "map") => {
+    if (view === "map") return;
+    const params = new URLSearchParams();
+    if (filters.locality) params.set("locality", filters.locality);
+    if (filters.radiusKm) params.set("radiusKm", String(filters.radiusKm));
+    const qs = params.toString();
+    navigate(qs ? `/?${qs}` : "/");
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
             <Compass className="h-3.5 w-3.5" />
-            Geospatial Radius Search
+            {t.geoSearchTag}
           </div>
           <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            Explore your inventory on map
+            {t.mapTitle}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Center on a locality (e.g. <strong>Hathoj</strong>) and filter every matching property inside the active{" "}
-            <strong>{filters.radiusKm ?? 2} km</strong> radius ring.
+            {filters.locality && filters.radiusKm
+              ? `${filters.centerLabel || filters.locality} • ${filters.radiusKm} ${t.radiusRing}`
+              : filters.locality
+                ? `${filters.centerLabel || filters.locality}`
+                : t.allLocalities}
           </p>
         </div>
 
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-        >
-          <List className="h-4 w-4" />
-          Grid view
-        </Link>
+        {/* Grid / Show on Map Switcher in Header */}
+        <div className="inline-flex self-start rounded-xl border border-slate-200 bg-slate-100 p-1 shadow-xs sm:self-auto dark:border-slate-700 dark:bg-slate-800">
+          <button
+            type="button"
+            onClick={() => handleSwitchView("grid")}
+            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+            {t.gridView}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchView("map")}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs"
+          >
+            <Map className="h-3.5 w-3.5" />
+            {t.showOnMap}
+          </button>
+        </div>
       </div>
 
       <GeoFilterBar
@@ -171,18 +188,12 @@ export function MapExplorerPage() {
           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900">
             <span className="font-bold text-slate-800 dark:text-slate-100">
               {loading
-                ? "Searching..."
-                : `${properties.length} matching ${properties.length === 1 ? "property" : "properties"}`}
+                ? t.searching
+                : `${properties.length} ${t.matchingWord} ${properties.length === 1 ? t.propertyWord : t.propertiesWord}`}
               {filters.radiusKm && filters.centerLabel
-                ? ` within ${filters.radiusKm} km of ${filters.centerLabel}`
+                ? ` (${t.withinWord} ${filters.radiusKm} km • ${filters.centerLabel})`
                 : ""}
             </span>
-            {summary && summary.avgPricePerSqFt > 0 && (
-              <span className="inline-flex items-center gap-1 font-semibold text-teal-700 dark:text-teal-400">
-                <TrendingUp className="h-3.5 w-3.5" />
-                Avg ₹{summary.avgPricePerSqFt.toLocaleString("en-IN")}/sq ft
-              </span>
-            )}
           </div>
 
           <div className="max-h-[580px] space-y-3 overflow-y-auto pr-1">
@@ -245,15 +256,15 @@ export function MapExplorerPage() {
           <div className="absolute left-3 bottom-3 z-[400] flex flex-wrap gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-[11px] font-semibold shadow-md backdrop-blur dark:border-slate-700 dark:bg-slate-900/90">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
-              Own listings
+              {t.legendOwn}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
-              Network saved
+              {t.legendNetwork}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full border-2 border-teal-600 bg-teal-100" />
-              Center & Radius
+              {t.legendCenter}
             </span>
           </div>
 
@@ -306,7 +317,7 @@ export function MapExplorerPage() {
                     to={`/properties/${selectedProperty.id}`}
                     className="flex-1 rounded-lg bg-slate-900 py-2 text-center text-xs font-semibold text-white hover:bg-teal-700 dark:bg-teal-600"
                   >
-                    Open Profile
+                    {t.openProfile}
                   </Link>
                   <button
                     type="button"
@@ -314,7 +325,7 @@ export function MapExplorerPage() {
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                   >
                     <Share2 className="h-3.5 w-3.5" />
-                    Share
+                    {t.share}
                   </button>
                 </div>
               </div>
@@ -324,7 +335,6 @@ export function MapExplorerPage() {
       </div>
 
       <ShareModal property={shareTarget} onClose={() => setShareTarget(null)} />
-      <CompareDrawer properties={properties} />
     </div>
   );
 }

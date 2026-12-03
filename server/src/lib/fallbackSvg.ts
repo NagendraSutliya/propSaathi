@@ -46,8 +46,8 @@ export function createArchitecturalSvg(params: {
     <rect x="545" y="300" width="90" height="105" rx="8" fill="${accent}" fill-opacity="0.85"/>
     <rect x="30" y="402" width="730" height="14" rx="7" fill="${accent}" fill-opacity="0.45"/>
   </g>
-  <rect x="54" y="48" width="240" height="44" rx="22" fill="${accent}"/>
-  <text x="174" y="76" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(badge)}</text>
+  <rect x="54" y="48" width="250" height="44" rx="22" fill="${accent}"/>
+  <text x="179" y="76" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(badge)}</text>
   <rect x="54" y="590" width="660" height="86" rx="18" fill="#0f172a" fill-opacity="0.72"/>
   <text x="84" y="628" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#ffffff">${esc(title)}</text>
   <text x="84" y="658" font-family="system-ui, sans-serif" font-size="18" font-weight="500" fill="#cbd5e1">${esc(subtitle)}</text>

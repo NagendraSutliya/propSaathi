@@ -2,12 +2,11 @@ import React from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
   Building2,
-  Compass,
   Eye,
   EyeOff,
+  Languages,
   LayoutGrid,
   LogOut,
-  Map,
   Moon,
   PlusCircle,
   Share2,
@@ -20,21 +19,21 @@ import { useApp } from "../context/AppContext";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     agent,
-    allAgents,
     presentationMode,
     setPresentationMode,
     darkMode,
     toggleDarkMode,
-    switchDemoAgent,
+    lang,
+    toggleLang,
+    t,
     logout,
   } = useApp();
 
   const navItems = [
-    { to: "/", label: "My inventory", icon: LayoutGrid },
-    { to: "/map", label: "Map search", icon: Map },
-    { to: "/shared", label: "Shared with me", icon: Users },
-    { to: "/shares", label: "Shares & leads", icon: Share2 },
-    { to: "/properties/new", label: "Add property", icon: PlusCircle },
+    { to: "/", label: t.navInventory, icon: LayoutGrid },
+    { to: "/shared", label: t.navShared, icon: Users },
+    { to: "/shares", label: t.navShares, icon: Share2 },
+    { to: "/properties/new", label: t.navAdd, icon: PlusCircle },
   ];
 
   return (
@@ -48,15 +47,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div>
               <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                PropSaathi
+                {t.brand}
               </span>
               <span className="ml-2 hidden rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-700 sm:inline-block dark:bg-teal-950 dark:text-teal-300">
-                Geo-Radius Beta
+                {t.betaBadge}
               </span>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Customer Presentation Mode Toggle */}
             <button
               type="button"
@@ -64,58 +63,58 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 presentationMode
                   ? "border-amber-400 bg-amber-50 text-amber-800 shadow-sm dark:border-amber-600 dark:bg-amber-950/60 dark:text-amber-300"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               }`}
-              title="Hide private owner contacts, internal notes, and original broker sources while presenting to a customer"
+              title={t.presentationBtn}
             >
               {presentationMode ? (
                 <>
                   <EyeOff className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Presentation Mode ON</span>
+                  <span className="hidden sm:inline">{t.presentationOn}</span>
                 </>
               ) : (
                 <>
                   <Eye className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Customer Presentation</span>
+                  <span className="hidden sm:inline">{t.presentationBtn}</span>
                 </>
               )}
             </button>
 
+            {/* Language Switcher (English / Hindi) */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              title={t.langToggleTitle}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              <Languages className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+              <span>{lang === "en" ? "EN / हिं" : "हिं / EN"}</span>
+            </button>
+
+            {/* Light / Dark Theme Switcher */}
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              title="Toggle light/dark theme"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+              title={t.themeToggleTitle}
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* Quick Multi-Agent Switcher for instant testing of A <-> B <-> C */}
-            {agent && allAgents.length > 1 && (
-              <select
-                value={agent.id}
-                onChange={(e) => switchDemoAgent(e.target.value)}
-                aria-label="Switch active agent workspace"
-                className="hidden rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-teal-500 focus:outline-none md:block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                {allAgents.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name} ({a.avatarInitials})
-                  </option>
-                ))}
-              </select>
-            )}
-
+            {/* Agent Initials & Sign Out Button */}
             {agent && (
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800 dark:bg-teal-900 dark:text-teal-200">
+                <div
+                  title={`${agent.name} (${agent.agencyName})`}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800 dark:bg-teal-900 dark:text-teal-200"
+                >
                   {agent.avatarInitials}
                 </div>
                 <button
                   type="button"
                   onClick={logout}
-                  title="Sign out"
-                  className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                  title={t.signOut}
+                  className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -126,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {presentationMode && (
           <div className="border-t border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
-            Customer Presentation Mode is active — Owner contacts, internal broker notes, and original listing sources are hidden at the API layer.
+            {t.presentationBanner}
           </div>
         )}
       </header>
@@ -136,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside className="shrink-0 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:relative lg:z-20 lg:flex lg:w-64 lg:flex-col lg:justify-between lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-5 lg:shadow-[8px_0_24px_-8px_rgba(15,23,42,0.12)] dark:lg:shadow-[8px_0_24px_-8px_rgba(0,0,0,0.5)]">
           <div>
             <div className="mb-2.5 hidden px-3 text-[11px] font-bold uppercase tracking-widest text-slate-400 lg:block">
-              Agent Workspace
+              {t.workspaceHeading}
             </div>
 
             <nav className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0">
@@ -180,26 +179,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Bottom Pinned Cards (Desktop) */}
           <div className="mt-6 hidden space-y-3 lg:block">
-            {/* <Link
-              to="/map?locality=Hathoj&radiusKm=2"
-              className="block rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-emerald-50/70 p-3.5 transition hover:border-teal-300 hover:shadow-sm dark:border-teal-900/60 dark:from-teal-950/50 dark:via-slate-900 dark:to-emerald-950/30"
-            >
-              <div className="flex items-center gap-2 text-xs font-bold text-teal-800 dark:text-teal-300">
-                <Compass className="h-4 w-4 text-teal-600" />
-                Hathoj • 2 km Radar
-              </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-                Jump straight to Hathoj center map with live 2 km radius pins.
-              </p>
-            </Link> */}
+           
 
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Your Network
+                {t.yourNetwork}
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Great properties. Trusted connections. Private vaults stay server-locked.
+                {t.networkDesc}
               </p>
               {agent && (
                 <div className="mt-3 flex items-center gap-2.5 border-t border-slate-200/80 pt-3 dark:border-slate-700/70">

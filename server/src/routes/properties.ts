@@ -192,8 +192,6 @@ propertiesRouter.get("/", async (req: AuthedRequest, res) => {
     const bbox = getBoundingBox(centerLat, centerLng, radiusKm + 0.6);
     where.latitude = { gte: bbox.minLat, lte: bbox.maxLat };
     where.longitude = { gte: bbox.minLng, lte: bbox.maxLng };
-  } else if (localityQuery) {
-    where.locality = { contains: localityQuery };
   }
 
   const rows = await prisma.property.findMany({
@@ -237,6 +235,12 @@ propertiesRouter.get("/", async (req: AuthedRequest, res) => {
   for (const row of rows) {
     const savedEntry = row.savedByAgents[0] ?? null;
     const activeShare = savedEntry?.viaShare ?? null;
+
+    if (!hasGeoRadius && localityQuery) {
+      if (!row.locality.toLowerCase().includes(localityQuery.toLowerCase())) {
+        continue;
+      }
+    }
 
     if (q) {
       const haystack =

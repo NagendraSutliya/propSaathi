@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { formatInr } from "../lib/formatters";
 
 export function SharesHubPage() {
-  const { agent, notify } = useApp();
+  const { agent, notify, t } = useApp();
   const [agentShares, setAgentShares] = useState<any[]>([]);
   const [customerLinks, setCustomerLinks] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
@@ -63,13 +63,13 @@ export function SharesHubPage() {
     <div className="space-y-6">
       <div>
         <div className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-          Governance & Attribution
+          {t.governanceTag}
         </div>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Shares, links & customer leads
+          {t.sharesHubTitle}
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Track active customer links, incoming buyer inquiries, and revoke downstream broker access in one click.
+          {t.sharesHubSubtitle}
         </p>
       </div>
 
@@ -81,7 +81,7 @@ export function SharesHubPage() {
           <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
               <ExternalLink className="h-4 w-4 text-teal-600" />
-              Your customer share links
+              {t.customerLinksHeading}
             </h2>
             <div className="mt-4 space-y-3">
               {customerLinks.length === 0 ? (
@@ -158,7 +158,7 @@ export function SharesHubPage() {
           <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
               <Users className="h-4 w-4 text-sky-600" />
-              Co-broker shares & access control
+              {t.brokerSharesHeading}
             </h2>
             <div className="mt-4 space-y-3">
               {agentShares.length === 0 ? (
@@ -218,7 +218,7 @@ export function SharesHubPage() {
           <section className="rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
               <MessageSquare className="h-4 w-4 text-emerald-600" />
-              Customer callback & visit inquiries
+              {t.inquiriesHeading}
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {inquiries.length === 0 ? (

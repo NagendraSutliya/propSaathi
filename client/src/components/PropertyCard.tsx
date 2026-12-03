@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   CheckCircle2,
-  GitCompare,
   MapPin,
   Share2,
   ShieldCheck,
@@ -32,10 +31,9 @@ export function PropertyCard({
   compact = false,
   isSelected = false,
 }: PropertyCardProps) {
-  const { presentationMode, compareIds, toggleCompare } = useApp();
+  const { presentationMode, t } = useApp();
   const avail = formatAvailability(property.availability);
   const coverUrl = property.photos[0]?.url;
-  const isComparing = compareIds.includes(property.id);
 
   return (
     <div
@@ -48,7 +46,7 @@ export function PropertyCard({
       }`}
     >
       {!compact && (
-        <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+        <div className="relative aspect-[5/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
           {coverUrl ? (
             <img
               src={coverUrl}
@@ -61,32 +59,11 @@ export function PropertyCard({
             </div>
           )}
 
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md ${avail.tone}`}
-            >
-              {avail.label}
+          {property.distanceKm !== undefined && (
+            <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+              {property.distanceKm.toFixed(1)} km {t.away}
             </span>
-            {property.distanceKm !== undefined && (
-              <span className="rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
-                {property.distanceKm.toFixed(1)} km away
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => toggleCompare(property.id)}
-            title="Compare property"
-            className={`absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition ${
-              isComparing
-                ? "bg-teal-600 text-white shadow"
-                : "bg-white/85 text-slate-700 hover:bg-white dark:bg-slate-900/85 dark:text-slate-200"
-            }`}
-          >
-            <GitCompare className="h-3 w-3" />
-            {isComparing ? "Added" : "Compare"}
-          </button>
+          )}
         </div>
       )}
 
@@ -101,9 +78,16 @@ export function PropertyCard({
                 {property.title}
               </h3>
             </div>
-            <span className="shrink-0 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
-              {property.listingType === "RENT" ? "For rent" : "For sale"}
-            </span>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${avail.tone}`}
+              >
+                {avail.label}
+              </span>
+              <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
+                {property.listingType === "RENT" ? t.forRent : t.forSale}
+              </span>
+            </div>
           </div>
 
           <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -125,7 +109,11 @@ export function PropertyCard({
               {property.areaSqFt.toLocaleString("en-IN")} {property.areaUnit}
             </span>
             <span>
-              ₹{Math.round(property.priceInr / Math.max(1, property.areaSqFt)).toLocaleString("en-IN")}/sq ft
+              ₹
+              {Math.round(
+                property.priceInr / Math.max(1, property.areaSqFt),
+              ).toLocaleString("en-IN")}
+              /sq ft
             </span>
             {property.isApproximateLocation && (
               <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400">
@@ -139,16 +127,16 @@ export function PropertyCard({
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {presentationMode ? (
               <span className="inline-flex items-center gap-1 text-teal-600 dark:text-teal-400">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Client-safe view
+                <CheckCircle2 className="h-3.5 w-3.5" /> {t.clientSafeView}
               </span>
             ) : property.sourceType === "OWN" ? (
               <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                Listed by you
+                {t.listedByYou}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 font-medium text-sky-700 dark:text-sky-400">
                 <UserCheck className="h-3.5 w-3.5" />
-                Via {property.originalAgent?.name}
+                {t.viaAgent} {property.originalAgent?.name}
               </span>
             )}
           </div>
@@ -161,14 +149,14 @@ export function PropertyCard({
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Share2 className="h-3.5 w-3.5" />
-                Share
+                {t.share}
               </button>
             )}
             <Link
               to={`/properties/${property.id}`}
               className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500"
             >
-              View
+              {t.view}
             </Link>
           </div>
         </div>

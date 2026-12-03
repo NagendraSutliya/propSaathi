@@ -6,7 +6,6 @@ import { AgentInvitePage } from "./pages/AgentInvitePage";
 import { CustomerPublicPage } from "./pages/CustomerPublicPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { LoginPage } from "./pages/LoginPage";
-import { MapExplorerPage } from "./pages/MapExplorerPage";
 import { PropertyDetailPage } from "./pages/PropertyDetailPage";
 import { SharedWithMePage } from "./pages/SharedWithMePage";
 import { SharesHubPage } from "./pages/SharesHubPage";
@@ -30,7 +29,7 @@ function ProtectedRoutes() {
     <AppShell>
       <Routes>
         <Route path="/" element={<InventoryPage />} />
-        <Route path="/map" element={<MapExplorerPage />} />
+        <Route path="/map" element={<Navigate to="/?view=map" replace />} />
         <Route path="/shared" element={<SharedWithMePage />} />
         <Route path="/shares" element={<SharesHubPage />} />
         <Route path="/properties/new" element={<AddEditPropertyPage />} />
